@@ -1189,6 +1189,7 @@ class Context(Base):
 	_currentDirectory: Path                     #: The virtual working directory, e.g. updated by including other ``*.pro`` files.
 	_includedFiles:    List[Path]               #: A list of used ``*.pro`` files.
 
+	_saveWaves:        str                      #: The currently set waveform-saving option.
 	_vhdlversion:      VHDLVersion              #: The currently set VHDL language revision.
 
 	_vhdlLibrary:      Nullable[VHDLLibrary]    #: The currently active VHDL library.
@@ -1215,6 +1216,7 @@ class Context(Base):
 		self._currentDirectory = self._workingDirectory
 		self._includedFiles =    []
 
+		self._saveWaves =        "false"
 		self._vhdlversion =      VHDLVersion.VHDL2008
 
 		self._vhdlLibrary =      None
@@ -1239,6 +1241,7 @@ class Context(Base):
 		self._currentDirectory = self._workingDirectory
 		self._includedFiles =    []
 
+		self._saveWaves =        "false"
 		self._vhdlversion =      VHDLVersion.VHDL2008
 
 		self._vhdlLibrary =      None
@@ -1251,6 +1254,15 @@ class Context(Base):
 
 		self._build =            None
 		self._builds =           {}
+
+	@property
+	def SaveWaves(self) -> str:
+		"""Return the current Tcl waveform-saving option."""
+		return self._saveWaves
+
+	@SaveWaves.setter
+	def SaveWaves(self, value: str) -> None:
+		self._saveWaves = value
 
 	@readonly
 	def Processor(self):  # -> "Tk":
