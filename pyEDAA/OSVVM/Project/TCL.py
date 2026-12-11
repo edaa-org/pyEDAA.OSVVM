@@ -529,6 +529,8 @@ class OsvvmProFileProcessor(TclEnvironment):
 		* ``RunTest`` |rarr| :func:`~pyEDAA.OSVVM.Project.Procedures.RunTest`
 		* ``SetVHDLVersion`` |rarr| :func:`~pyEDAA.OSVVM.Project.Procedures.SetVHDLVersion`
 		* ``GetVHDLVersion`` |rarr| :func:`~pyEDAA.OSVVM.Project.Procedures.GetVHDLVersion`
+		* ``SetSaveWaves`` |rarr| :meth:`SetSaveWaves`
+		* ``GetSaveWaves`` |rarr| :meth:`GetSaveWaves`
 		* ``SetCoverageAnalyzeEnable`` |rarr| :func:`~pyEDAA.OSVVM.Project.Procedures.SetCoverageAnalyzeEnable`
 		* ``SetCoverageSimulateEnable`` |rarr| :func:`~pyEDAA.OSVVM.Project.Procedures.SetCoverageSimulateEnable`
 		* ``FileExists`` |rarr| :func:`~pyEDAA.OSVVM.Project.Procedures.FileExists`
@@ -561,6 +563,8 @@ class OsvvmProFileProcessor(TclEnvironment):
 
 		self.RegisterPythonFunctionAsTclProcedure(SetVHDLVersion)
 		self.RegisterPythonFunctionAsTclProcedure(GetVHDLVersion)
+		self.RegisterPythonFunctionAsTclProcedure(self.SetSaveWaves)
+		self.RegisterPythonFunctionAsTclProcedure(self.GetSaveWaves)
 		self.RegisterPythonFunctionAsTclProcedure(SetCoverageAnalyzeEnable)
 		self.RegisterPythonFunctionAsTclProcedure(SetCoverageSimulateEnable)
 
@@ -580,6 +584,18 @@ class OsvvmProFileProcessor(TclEnvironment):
 		self.RegisterPythonFunctionAsTclProcedure(noop, "GetTranscriptType")
 		self.RegisterPythonFunctionAsTclProcedure(noop, "SetSimulatorResolution")
 		self.RegisterPythonFunctionAsTclProcedure(noop, "GetSimulatorResolution")
+
+	def SetSaveWaves(self, value: str = "true") -> str:
+		"""Record the waveform-saving option for this project reader.
+
+		The reader interprets project scripts but does not create waveforms.
+		"""
+		self._context.SaveWaves = value
+		return value
+
+	def GetSaveWaves(self) -> str:
+		"""Return the current Tcl waveform-saving option, initially ``false``."""
+		return self._context.SaveWaves
 
 	def LoadIncludeFile(self, path: Path) -> None:
 		"""

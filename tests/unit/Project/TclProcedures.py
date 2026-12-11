@@ -589,6 +589,20 @@ class SetterGatter(Testcase):
 
 		self.assertIs(VHDLVersion.VHDL2019, context.VHDLVersion)
 
+	def test_SetSaveWaves_GetSaveWaves(self) -> None:
+		processor = OsvvmProFileProcessor(context=Context())
+		tcl = processor.TCL
+		self.assertEqual("false", tcl.eval("GetSaveWaves"))
+		self.assertEqual("true", tcl.eval("SetSaveWaves true"))
+		self.assertEqual("true", tcl.eval("GetSaveWaves"))
+		self.assertEqual("false", tcl.eval("SetSaveWaves false"))
+		self.assertEqual("false", tcl.eval("GetSaveWaves"))
+		self.assertEqual("true", tcl.eval("SetSaveWaves"))
+		self.assertEqual("true", processor.Context.SaveWaves)
+		self.assertEqual("false", OsvvmProFileProcessor().TCL.eval("GetSaveWaves"))
+		processor.Context.Clear()
+		self.assertEqual("false", tcl.eval("GetSaveWaves"))
+
 	def test_GetVHDLVersion(self) -> None:
 		print()
 		processor = OsvvmProFileProcessor()
