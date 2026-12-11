@@ -644,6 +644,34 @@ SetVHDLVersion / SetVHDLVersion
          SetVHDLVersion 2019
 
 
+.. _PRJ/Procedure/SetSaveWaves:
+.. _PRJ/Procedure/GetSaveWaves:
+
+SetSaveWaves / GetSaveWaves
+===========================
+
+.. grid:: 2
+
+   .. grid-item::
+      :columns: 6
+
+      :func:`pyEDAA.OSVVM.Project.Procedures.SetSaveWaves`
+      :func:`pyEDAA.OSVVM.Project.Procedures.GetSaveWaves`
+
+      The option is recorded as a boolean (:attr:`Context.SaveWaves <pyEDAA.OSVVM.Project.Context.SaveWaves>`); no
+      waveforms are created.
+
+   .. grid-item::
+      :columns: 6
+
+      .. code-block:: TCL
+
+         # TCL code examples
+         SetSaveWaves
+         SetSaveWaves false
+         if {[GetSaveWaves]} { ... }
+
+
 .. _PRJ/Procedure/FileExists:
 
 FileExists

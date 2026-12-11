@@ -589,19 +589,72 @@ class SetterGatter(Testcase):
 
 		self.assertIs(VHDLVersion.VHDL2019, context.VHDLVersion)
 
+	def test_SetSaveWaves(self) -> None:
+		processor = OsvvmProFileProcessor()
+
+		code = dedent("""\
+			SetSaveWaves
+			""")
+
+		try:
+			processor.TCL.eval(code)
+		except TclError as ex:
+			raise getException(ex, processor.Context)
+
+		self.assertTrue(processor.Context.SaveWaves)
+
+	def test_SetSaveWaves_Invalid(self) -> None:
+		processor = OsvvmProFileProcessor()
+
+		code = dedent("""\
+			SetSaveWaves maybe
+			""")
+
+		with self.assertRaises(ValueError):
+			try:
+				processor.TCL.eval(code)
+			except TclError as ex:
+				raise getException(ex, processor.Context)
+
+		self.assertFalse(processor.Context.SaveWaves)
+
+	def test_GetSaveWaves(self) -> None:
+		processor = OsvvmProFileProcessor()
+
+		code = dedent("""\
+			set saveWaves [GetSaveWaves]
+			""")
+
+		try:
+			processor.TCL.eval(code)
+		except TclError as ex:
+			raise getException(ex, processor.Context)
+
+		self.assertEqual(0, processor["saveWaves"])
+
 	def test_SetSaveWaves_GetSaveWaves(self) -> None:
-		processor = OsvvmProFileProcessor(context=Context())
-		tcl = processor.TCL
-		self.assertEqual("false", tcl.eval("GetSaveWaves"))
-		self.assertEqual("true", tcl.eval("SetSaveWaves true"))
-		self.assertEqual("true", tcl.eval("GetSaveWaves"))
-		self.assertEqual("false", tcl.eval("SetSaveWaves false"))
-		self.assertEqual("false", tcl.eval("GetSaveWaves"))
-		self.assertEqual("true", tcl.eval("SetSaveWaves"))
-		self.assertEqual("true", processor.Context.SaveWaves)
-		self.assertEqual("false", OsvvmProFileProcessor().TCL.eval("GetSaveWaves"))
-		processor.Context.Clear()
-		self.assertEqual("false", tcl.eval("GetSaveWaves"))
+		processor = OsvvmProFileProcessor()
+
+		code = dedent("""\
+			SetSaveWaves true
+			set saveWaves_true [GetSaveWaves]
+
+			SetSaveWaves off
+			set saveWaves_off [GetSaveWaves]
+
+			SetSaveWaves 1
+			set saveWaves_1 [GetSaveWaves]
+			""")
+
+		try:
+			processor.TCL.eval(code)
+		except TclError as ex:
+			raise getException(ex, processor.Context)
+
+		self.assertEqual(1, processor["saveWaves_true"])
+		self.assertEqual(0, processor["saveWaves_off"])
+		self.assertEqual(1, processor["saveWaves_1"])
+		self.assertTrue(processor.Context.SaveWaves)
 
 	def test_GetVHDLVersion(self) -> None:
 		print()
