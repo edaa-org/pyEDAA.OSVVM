@@ -205,10 +205,28 @@ class project(Testcase):
 		self.assertExitCode(completedProcess, 0)
 		self.assertEqual("", completedProcess.stderr)
 
-	def test_ImplementationLogFile(self) -> None:
+	def test_BuildPro(self) -> None:
 		print()
-		completedProcess = self.RunEntrypoint("project", "--file=tests/data/Stopwatch/toplevel.vdi")
+		completedProcess = self.RunEntrypoint("project", "--buildPro=tests/examples/simple/simple.pro")
 		print(completedProcess.stdout)
 
 		self.assertExitCode(completedProcess, 0)
 		self.assertEqual("", completedProcess.stderr)
+
+		stdout = stripANSIColorCodes(completedProcess.stdout)
+		self.assertIn(f"Reading OSVVM build file '{Path('tests/examples/simple/simple.pro')}' ...", stdout)
+		self.assertIn("Builds:           1", stdout)
+
+	def test_BuildPro_RenderAll(self) -> None:
+		print()
+		completedProcess = self.RunEntrypoint("project", "--buildPro=tests/examples/simple/simple.pro", "--render=all")
+		print(completedProcess.stdout)
+
+		self.assertExitCode(completedProcess, 0)
+		self.assertEqual("", completedProcess.stderr)
+
+		stdout = stripANSIColorCodes(completedProcess.stdout)
+		self.assertIn("  Library: lib2 (4)", stdout)
+		self.assertIn("  Testsuite: suite1 (2)", stdout)
+		self.assertIn("    tb_test1", stdout)
+		self.assertIn("    tb_test2", stdout)
