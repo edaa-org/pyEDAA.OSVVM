@@ -558,6 +558,77 @@ def GetVHDLVersion() -> int:
 
 
 @export
+def SetSaveWaves(value: str = "true") -> bool:
+	"""
+	This function implements the behavior of OSVVM's ``SetSaveWaves`` procedure.
+
+	Set, if a simulator saves waveforms. pyEDAA.OSVVM records the option, it creates no waveforms.
+
+	The value is read as Tcl reads a condition like OSVVM's ``if {$::osvvm::SaveWaves}``: ``true``, ``yes`` and ``on``
+	or ``false``, ``no`` and ``off`` (in any case, also abbreviated), or a number, which is true when it isn't zero.
+
+	:param value:       Optional, a Tcl boolean value. Default: ``"true"``.
+	:returns:           ``True``, if a simulator saves waveforms.
+	:raises ValueError: When parameter 'value' is not a Tcl boolean value.
+
+	.. seealso::
+
+	   * :func:`GetSaveWaves`
+	"""
+	try:
+		text =    value.strip()
+		lowered = text.lower()
+		matches = {
+			flag for word, flag in (
+				("true",  True),
+				("yes",   True),
+				("on",    True),
+				("false", False),
+				("no",    False),
+				("off",   False)
+			) if lowered != "" and word.startswith(lowered)
+		}
+		if len(matches) == 1:
+			saveWaves = matches.pop()
+		else:
+			try:
+				saveWaves = int(text, 0) != 0
+			except ValueError:
+				try:
+					saveWaves = float(text) != 0.0
+				except ValueError as e:
+					ex = ValueError("Parameter 'value' is not a Tcl boolean value.")
+					ex.add_note(f"Got '{value}'.")
+					osvvmContext.RaiseException(ex, e)
+
+		osvvmContext.SaveWaves = saveWaves
+		return saveWaves
+
+	except Exception as ex:       # pragma: no cover
+		osvvmContext.RaiseException(ex)
+
+
+@export
+def GetSaveWaves() -> bool:
+	"""
+	This function implements the behavior of OSVVM's ``GetSaveWaves`` procedure.
+
+	Returns, if a simulator saves waveforms.
+
+	:returns: ``True``, if a simulator saves waveforms; initially ``False``.
+
+	.. seealso::
+
+	   * :func:`SetSaveWaves`
+	"""
+	try:
+		return osvvmContext.SaveWaves
+
+	except Exception as ex:       # pragma: no cover
+		osvvmContext.RaiseException(ex)
+
+
+@export
 def SetCoverageAnalyzeEnable(value: bool) -> None:
 	"""
 	Not implemented by pyEDAA.OSVVM.
