@@ -40,7 +40,7 @@ packageDirectory =       packageName.replace(".", "/")
 packageInformationFile = Path(f"{packageDirectory}/__init__.py")
 
 additionalRequirements = {
-	"sphinx": ["pyTooling.Sphinx[reports] ~= 1.1"],
+	"sphinx": ["pyTooling.Sphinx[reports] ~= 1.2"],
 }
 
 setup(
