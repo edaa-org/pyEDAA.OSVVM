@@ -1189,6 +1189,7 @@ class Context(Base):
 	_currentDirectory: Path                     #: The virtual working directory, e.g. updated by including other ``*.pro`` files.
 	_includedFiles:    List[Path]               #: A list of used ``*.pro`` files.
 
+	_saveWaves:        bool                     #: The currently set waveform-saving option.
 	_vhdlversion:      VHDLVersion              #: The currently set VHDL language revision.
 
 	_vhdlLibrary:      Nullable[VHDLLibrary]    #: The currently active VHDL library.
@@ -1215,6 +1216,7 @@ class Context(Base):
 		self._currentDirectory = self._workingDirectory
 		self._includedFiles =    []
 
+		self._saveWaves =        False
 		self._vhdlversion =      VHDLVersion.VHDL2008
 
 		self._vhdlLibrary =      None
@@ -1239,6 +1241,7 @@ class Context(Base):
 		self._currentDirectory = self._workingDirectory
 		self._includedFiles =    []
 
+		self._saveWaves =        False
 		self._vhdlversion =      VHDLVersion.VHDL2008
 
 		self._vhdlLibrary =      None
@@ -1251,6 +1254,24 @@ class Context(Base):
 
 		self._build =            None
 		self._builds =           {}
+
+	@property
+	def SaveWaves(self) -> bool:
+		"""
+		Property to access the waveform-saving option (:attr:`_saveWaves`).
+
+		:returns: ``True``, if a simulator saves waveforms; initially ``False``.
+		"""
+		return self._saveWaves
+
+	@SaveWaves.setter
+	def SaveWaves(self, value: bool) -> None:
+		if not isinstance(value, bool):
+			ex = TypeError("Parameter 'value' is not a boolean.")
+			ex.add_note(f"Got type '{getFullyQualifiedName(value)}'.")
+			raise ex
+
+		self._saveWaves = value
 
 	@readonly
 	def Processor(self):  # -> "Tk":

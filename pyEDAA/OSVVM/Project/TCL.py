@@ -47,8 +47,8 @@ from pyEDAA.OSVVM.Project.Procedures import noop, NoNullRangeWarning, FileExists
                                             FindOsvvmSettingsDirectory, build, BuildName, include, library, analyze, \
                                             simulate, generic, TestSuite, TestName, RunTest, ChangeWorkingDirectory, \
                                             CreateOsvvmScriptSettingsPkg, SetVHDLVersion, GetVHDLVersion, \
-                                            SetCoverageAnalyzeEnable, SetCoverageSimulateEnable, ConstraintFile, \
-                                            ScopeToRef, ScopeToCell
+                                            SetSaveWaves, GetSaveWaves, SetCoverageAnalyzeEnable, \
+                                            SetCoverageSimulateEnable, ConstraintFile, ScopeToRef, ScopeToCell
 
 
 @export
@@ -529,6 +529,8 @@ class OsvvmProFileProcessor(TclEnvironment):
 		* ``RunTest`` |rarr| :func:`~pyEDAA.OSVVM.Project.Procedures.RunTest`
 		* ``SetVHDLVersion`` |rarr| :func:`~pyEDAA.OSVVM.Project.Procedures.SetVHDLVersion`
 		* ``GetVHDLVersion`` |rarr| :func:`~pyEDAA.OSVVM.Project.Procedures.GetVHDLVersion`
+		* ``SetSaveWaves`` |rarr| :func:`~pyEDAA.OSVVM.Project.Procedures.SetSaveWaves`
+		* ``GetSaveWaves`` |rarr| :func:`~pyEDAA.OSVVM.Project.Procedures.GetSaveWaves`
 		* ``SetCoverageAnalyzeEnable`` |rarr| :func:`~pyEDAA.OSVVM.Project.Procedures.SetCoverageAnalyzeEnable`
 		* ``SetCoverageSimulateEnable`` |rarr| :func:`~pyEDAA.OSVVM.Project.Procedures.SetCoverageSimulateEnable`
 		* ``FileExists`` |rarr| :func:`~pyEDAA.OSVVM.Project.Procedures.FileExists`
@@ -561,6 +563,8 @@ class OsvvmProFileProcessor(TclEnvironment):
 
 		self.RegisterPythonFunctionAsTclProcedure(SetVHDLVersion)
 		self.RegisterPythonFunctionAsTclProcedure(GetVHDLVersion)
+		self.RegisterPythonFunctionAsTclProcedure(SetSaveWaves)
+		self.RegisterPythonFunctionAsTclProcedure(GetSaveWaves)
 		self.RegisterPythonFunctionAsTclProcedure(SetCoverageAnalyzeEnable)
 		self.RegisterPythonFunctionAsTclProcedure(SetCoverageSimulateEnable)
 
