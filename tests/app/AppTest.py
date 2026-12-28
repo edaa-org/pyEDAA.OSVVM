@@ -28,13 +28,15 @@
 # SPDX-License-Identifier: Apache-2.0                                                                                  #
 # ==================================================================================================================== #
 #
-from pathlib            import Path
-from re                 import compile as re_compile
-from shutil             import which
-from subprocess         import CompletedProcess, run as subprocess_run
-from sys                import executable as PYTHON_EXECUTABLE
-from typing             import ClassVar, Optional as Nullable
-from unittest           import TestCase
+from pathlib              import Path
+from re                   import compile as re_compile
+from shutil               import which
+from subprocess           import CompletedProcess, run as subprocess_run
+from sys                  import executable as PYTHON_EXECUTABLE
+from typing               import ClassVar, Optional as Nullable
+from unittest             import TestCase
+
+from pyTooling.TerminalUI import TerminalApplication
 
 
 RUNABLE_MODULE: ClassVar[str] = "pyEDAA.OSVVM.CLI"
@@ -133,7 +135,7 @@ class Commands(Testcase):
 		print("STDERR: " + "-" * 112)
 		print(completedProcess.stderr)
 
-		self.assertExitCode(completedProcess, 1)
+		self.assertExitCode(completedProcess, TerminalApplication.UNHANDLED_EXCEPTION_EXIT_CODE)
 		self.assertEqual("", completedProcess.stdout)
 
 	def test_HelpCommand(self) -> None:
