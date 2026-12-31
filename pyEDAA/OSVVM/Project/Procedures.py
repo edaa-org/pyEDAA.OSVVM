@@ -54,12 +54,14 @@ from typing                import Optional as Nullable
 
 from pyTooling.Decorators  import export
 from pyTooling.Common      import getFullyQualifiedName
+from pyTooling.Warning     import WarningCollector
 from pyVHDLModel           import VHDLVersion
 
 from pyEDAA.OSVVM          import OSVVMException
 from pyEDAA.OSVVM.Project  import osvvmContext, VHDLSourceFile, GenericValue, ConstraintFile as OSVVM_ConstraintFile, \
                                   XDCConstraintFile, ScopeToRef as OSVVM_ScopeToRef, ScopeToCell as OSVVM_ScopeToCell, \
-                                  BuildName as OSVVM_BuildName, NoNullRangeWarning as OSVVM_NoNullRangeWarning
+                                  BuildName as OSVVM_BuildName, NoNullRangeWarning as OSVVM_NoNullRangeWarning, \
+                                  MissingConstraintFileWarning
 
 
 @export
@@ -298,7 +300,7 @@ def analyze(file: str, *options: int) -> None:
 
 		if fullPath.suffix in (".vhd", ".vhdl"):
 			vhdlFile = VHDLSourceFile(
-				fullPath.relative_to(osvvmContext._workingDirectory, walk_up=True),
+				osvvmContext.GetRelativePath(fullPath),
 				noNullRangeWarning=noNullRangeWarning,
 				associatedFiles=associatedConstraintFiles
 			)
@@ -439,7 +441,7 @@ def RunTest(file: str, *options: int) -> None:
 			osvvmContext.RaiseException(OSVVMException(f"Path '{fullPath}' can't be analyzed."), FileNotFoundError(fullPath))
 
 		if fullPath.suffix in (".vhd", ".vhdl"):
-			vhdlFile = VHDLSourceFile(fullPath.relative_to(osvvmContext._workingDirectory, walk_up=True))
+			vhdlFile = VHDLSourceFile(osvvmContext.GetRelativePath(fullPath))
 			osvvmContext.AddVHDLFile(vhdlFile)
 		else:  # pragma: no cover
 			osvvmContext.RaiseException(OSVVMException(f"Path '{fullPath}' is no VHDL file (*.vhd, *.vhdl)."))
@@ -691,8 +693,9 @@ def ConstraintFile(file: str, *options: int) -> int:
 	:raises OSVVMException: When parameter 'options' contains an unknown option ID.
 	:raises OSVVMException: When referenced option is not a :class:`~pyEDAA.OSVVM.Project.ScopeToRef` or
 	                        :class:`~pyEDAA.OSVVM.Project.ScopeToCell`.
-	:raises OSVVMException: When the referenced constraint file doesn't exist.
 	:raises OSVVMException: When the referenced constraint file isn't an ``*.sdc`` or ``*.xdc`` file.
+
+	A missing constraint file is reported by a :class:`~pyEDAA.OSVVM.Project.MissingConstraintFileWarning`.
 	"""
 	try:
 		file = Path(file)
@@ -714,11 +717,13 @@ def ConstraintFile(file: str, *options: int) -> int:
 				ex.add_note(f"Got type '{getFullyQualifiedName(option)}'.")
 				osvvmContext.RaiseException(OSVVMException("Dereferenced option ID is not a ScopeToRef or ScopeToCell object"), ex)
 
-		if not fullPath.exists():  # pragma: no cover
-			osvvmContext.RaiseException(OSVVMException(f"Constraint file '{fullPath}' can't be found."), FileNotFoundError(fullPath))
-
 		if not fullPath.suffix in (".sdc", ".xdc"):
 			osvvmContext.RaiseException(OSVVMException(f"Path '{fullPath}' is no constraint file (*.sdc, *.xdc)."))
+
+		if not fullPath.exists():
+			WarningCollector.Raise(
+				MissingConstraintFileWarning(f"Constraint file '{fullPath}' can't be found.", path=fullPath)
+			)
 
 		constraint = OSVVM_ConstraintFile(Path(file), **properties)
 		return osvvmContext.AddOption(constraint)

@@ -142,7 +142,7 @@ class TclEnvironment(metaclass=ExtendedType, slots=True):
 		                        code.
 		"""
 		try:
-			self._tcl.evalfile(str(path))
+			self._tcl.evalfile(str(self._context.WorkingDirectory / path))
 		except TclError as e:
 			ex = getException(e, self._context)
 			raise OSVVMException(f"Caught TclError while processing '{self._context.WorkingDirectory / path}'.") from ex

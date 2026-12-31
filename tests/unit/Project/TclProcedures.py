@@ -29,15 +29,18 @@
 # ==================================================================================================================== #
 #
 """Tcl procedure tests."""
-from pathlib  import Path
-from textwrap import dedent
-from tkinter  import TclError
+from contextlib import chdir
+from pathlib    import Path
+from tempfile   import TemporaryDirectory
+from textwrap   import dedent
+from tkinter    import TclError
 
 from pyTooling.Common  import firstPair, firstValue, firstItem, firstElement
 from pyTooling.Testing import Testcase
+from pyTooling.Warning import WarningCollector
 from pyVHDLModel       import VHDLVersion
 
-from pyEDAA.OSVVM.Project     import Context, osvvmContext
+from pyEDAA.OSVVM.Project     import Context, osvvmContext, MissingConstraintFileWarning
 from pyEDAA.OSVVM.Project.TCL import OsvvmProFileProcessor, getException
 
 if __name__ == "__main__": # pragma: no cover
@@ -564,6 +567,78 @@ class BasicProcedures(Testcase):
 		for i, (param, value) in enumerate(testcase.Generics.items(), start=1):
 			self.assertEqual(f"param{i}", param)
 			self.assertEqual(f"value{i}", value)
+
+
+class ProFiles(Testcase):
+	def setUp(self) -> None:
+		osvvmContext.Clear()
+
+	def test_AbsolutePath(self) -> None:
+		processor = OsvvmProFileProcessor()
+
+		build = processor.LoadBuildFile(Path("tests/examples/simple/project.pro").absolute())
+
+		self.assertListEqual(
+			[Path("tests/examples/simple/project.pro"), Path("tests/examples/simple/ipcore/ipcore.pro")],
+			list(build.IncludedFiles)
+		)
+		self.assertListEqual(
+			[Path("tests/examples/simple/lib1_file1.vhdl"), Path("tests/examples/simple/lib1_file2.vhdl")],
+			[file.Path for file in build.VHDLLibraries["lib1"].Files]
+		)
+
+	def test_AbsolutePath_OtherDirectory(self) -> None:
+		processor = OsvvmProFileProcessor()
+		proFile =   Path("tests/examples/simple/project.pro").absolute()
+
+		with TemporaryDirectory() as directory, chdir(directory):
+			build = processor.LoadBuildFile(proFile)
+
+		self.assertListEqual(
+			[Path("tests/examples/simple/project.pro"), Path("tests/examples/simple/ipcore/ipcore.pro")],
+			list(build.IncludedFiles)
+		)
+		vhdlFile = firstElement(build.VHDLLibraries["lib2"].Files)
+		self.assertEqual(Path("tests/examples/simple/lib2_file1.vhdl"), vhdlFile.Path)
+
+	def test_IncludedFiles(self) -> None:
+		processor = OsvvmProFileProcessor()
+
+		processor.EvaluateTclCode(dedent("""\
+			build tests/examples/simple/project.pro
+			build tests/examples/simple/test.pro
+			"""))
+		project = processor.Context.ToProject("project")
+
+		examples = Path("tests/examples/simple")
+		self.assertListEqual(["project", "test"], list(project.Builds))
+		self.assertListEqual(
+			[examples / "project.pro", examples / "ipcore/ipcore.pro"],
+			list(project.Builds["project"].IncludedFiles)
+		)
+		self.assertListEqual(
+			[examples / "test.pro", examples / "tb/build.pro"],
+			list(project.Builds["test"].IncludedFiles)
+		)
+		self.assertListEqual(processor.Context.IncludedFiles, list(project.IncludedFiles))
+
+	def test_MissingConstraintFile(self) -> None:
+		processor = OsvvmProFileProcessor()
+
+		with TemporaryDirectory() as directory, WarningCollector() as warnings:
+			path = Path(directory).resolve()
+			(path / "file.vhdl").touch()
+			(path / "missing.pro").write_text("analyze file.vhdl [ConstraintFile file.xdc]", encoding="utf-8")
+
+			build = processor.LoadBuildFile(path / "missing.pro")
+
+		self.assertEqual(1, len(warnings))
+		self.assertIsInstance(warnings[0], MissingConstraintFileWarning)
+		self.assertEqual(f"Constraint file '{path / 'file.xdc'}' can't be found.", str(warnings[0]))
+		self.assertEqual(path / "file.xdc", warnings[0].Path)
+
+		vhdlFile = firstElement(build.VHDLLibraries["default"].Files)
+		self.assertEqual(Path("file.xdc"), firstElement(vhdlFile.AssociatedFiles).Path)
 
 
 class SetterGatter(Testcase):

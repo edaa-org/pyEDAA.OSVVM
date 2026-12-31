@@ -8,7 +8,8 @@ OSVVM Project Files
 * Clearly named classes that model the semantics of an OSVVM project.
 * The OSVVM project model instance can be constructed top-down and bottom-up.
 * Child objects shall have a reference to their parent.
-* Referenced files and directories in a ``*.pro`` file are checked for existence when parsing the input file.
+* Referenced files and directories in a ``*.pro`` file are checked for existence when parsing the input file. A missing
+  constraint file is a :class:`~pyEDAA.OSVVM.Project.MissingConstraintFileWarning`, any other missing file is an error.
 
 .. rubric:: Features
 
@@ -667,6 +668,16 @@ ChangeWorkingDirectory
 
 OSVVM Processing Context
 ************************
+
+The context has two directories:
+
+* :attr:`~pyEDAA.OSVVM.Project.Context.WorkingDirectory` is the directory where the processing started. The paths of
+  ``*.pro`` files and VHDL source files are relative to it.
+* :attr:`~pyEDAA.OSVVM.Project.Context.CurrentDirectory` is the directory of the ``*.pro`` file being processed. Paths
+  in a ``*.pro`` file are relative to it.
+
+A ``*.pro`` file can be loaded by a relative or by an absolute path. :attr:`Build.IncludedFiles
+<pyEDAA.OSVVM.Project.Build.IncludedFiles>` lists the ``*.pro`` files read for a build, in the order they were read.
 
 .. grid:: 2
 

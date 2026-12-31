@@ -38,6 +38,7 @@ from pyTooling.Attributes.ArgParse            import CommandHandler
 from pyTooling.Attributes.ArgParse.Flag       import LongFlag
 from pyTooling.Attributes.ArgParse.ValuedFlag import LongValuedFlag
 from pyTooling.Stopwatch                      import Stopwatch
+from pyTooling.Warning                        import WarningCollector
 
 from pyEDAA.OSVVM.Project     import VHDLSourceFile
 from pyEDAA.OSVVM.Project.TCL import OsvvmProFileProcessor
@@ -61,14 +62,15 @@ class ProjectHandlers(metaclass=ExtendedType, mixin=True):
 		if returnCode != 0:
 			self.Exit(returnCode)
 
-		sw = Stopwatch(preferPause=True)
+		sw =        Stopwatch(preferPause=True)
 		processor = OsvvmProFileProcessor()
+		warnings =  WarningCollector()
 
 		if args.stdin is True:
 			self.WriteNormal("Reading TCL code from STDIN ...")
 			tclCode = stdin.read()
 
-			with sw:
+			with sw, warnings:
 				processor.EvaluateTclCode(tclCode)
 
 			osvvmProject = processor.Context.ToProject("unnamed")
@@ -76,7 +78,7 @@ class ProjectHandlers(metaclass=ExtendedType, mixin=True):
 		elif args.regressionTCL is not None:
 			self.WriteNormal("Reading regression TCL file ...")
 
-			with sw:
+			with sw, warnings:
 				osvvmProject = processor.LoadRegressionFile(Path(args.regressionTCL))
 
 		elif args.buildPro is not None:
@@ -84,7 +86,7 @@ class ProjectHandlers(metaclass=ExtendedType, mixin=True):
 				file = Path(proFile)
 				self.WriteNormal(f"Reading OSVVM build file '{file}' ...")
 
-				with sw:
+				with sw, warnings:
 					processor.LoadBuildFile(file)
 
 			osvvmProject = processor.Context.ToProject("unnamed")
@@ -93,6 +95,9 @@ class ProjectHandlers(metaclass=ExtendedType, mixin=True):
 			self.WriteError("Neither --stdin, --regressionTCL nor --buildPro has been provided.")
 			self._PrintHelp("project")
 			self.Exit(2)
+
+		for warning in warnings:
+			self.WriteWarning(str(warning))
 
 		self.WriteNormal(f"  Parsing duration: {sw.DurationInSeconds:.3f} s")
 		self.WriteNormal(f"  Builds:           {len(osvvmProject.Builds)}")
