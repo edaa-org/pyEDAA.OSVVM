@@ -40,7 +40,8 @@ from pyTooling.Testing import Testcase
 from pyTooling.Warning import WarningCollector
 from pyVHDLModel       import VHDLVersion
 
-from pyEDAA.OSVVM.Project     import Context, osvvmContext, MissingConstraintFileWarning
+from pyEDAA.OSVVM             import OSVVMException
+from pyEDAA.OSVVM.Project     import Context, MissingConstraintFileWarning
 from pyEDAA.OSVVM.Project.TCL import OsvvmProFileProcessor, getException
 
 if __name__ == "__main__": # pragma: no cover
@@ -49,34 +50,29 @@ if __name__ == "__main__": # pragma: no cover
 	exit(1)
 
 
-def BeginBuild(buildName: str) -> None:
+def BeginBuild(context: Context, buildName: str) -> None:
 	try:
-		osvvmContext.BeginBuild(buildName)
+		context.BeginBuild(buildName)
 	except Exception as ex:  # pragma: no cover
-		osvvmContext.LastException = ex
+		context.LastException = ex
 		raise ex
 
 
-def EndBuild() -> None:
+def EndBuild(context: Context) -> None:
 	try:
-		osvvmContext.EndBuild()
+		context.EndBuild()
 	except Exception as ex:  # pragma: no cover
-		osvvmContext.LastException = ex
+		context.LastException = ex
 		raise ex
 
 
-def throw():
+def throw(context: Context) -> None:
 	ex = ValueError("Dummy exception")
-	osvvmContext.LastException = ex
+	context.LastException = ex
 	raise ex
 
 
 class BasicProcedures(Testcase):
-	def setUp(self) -> None:
-		from pyEDAA.OSVVM.Project import osvvmContext
-
-		osvvmContext.Clear()
-
 	def test_Build(self) -> None:
 		print()
 		processor = OsvvmProFileProcessor()
@@ -140,8 +136,8 @@ class BasicProcedures(Testcase):
 	def test_Include(self) -> None:
 		print()
 		processor = OsvvmProFileProcessor()
-		processor.RegisterPythonFunctionAsTclProcedure(BeginBuild)
-		processor.RegisterPythonFunctionAsTclProcedure(EndBuild)
+		processor.RegisterContextFunctionAsTclProcedure(BeginBuild)
+		processor.RegisterContextFunctionAsTclProcedure(EndBuild)
 
 		path = Path("tests/examples/simple/test.pro")
 
@@ -172,8 +168,8 @@ class BasicProcedures(Testcase):
 	def test_Library(self) -> None:
 		print()
 		processor = OsvvmProFileProcessor()
-		processor.RegisterPythonFunctionAsTclProcedure(BeginBuild)
-		processor.RegisterPythonFunctionAsTclProcedure(EndBuild)
+		processor.RegisterContextFunctionAsTclProcedure(BeginBuild)
+		processor.RegisterContextFunctionAsTclProcedure(EndBuild)
 
 		code = dedent("""\
 			BeginBuild {build}
@@ -202,8 +198,8 @@ class BasicProcedures(Testcase):
 	def test_Analyze1(self) -> None:
 		print()
 		processor = OsvvmProFileProcessor()
-		processor.RegisterPythonFunctionAsTclProcedure(BeginBuild)
-		processor.RegisterPythonFunctionAsTclProcedure(EndBuild)
+		processor.RegisterContextFunctionAsTclProcedure(BeginBuild)
+		processor.RegisterContextFunctionAsTclProcedure(EndBuild)
 
 		file1 = Path("tests/examples/simple/lib1_file1.vhdl")
 
@@ -240,8 +236,8 @@ class BasicProcedures(Testcase):
 	def test_Analyze2(self) -> None:
 		print()
 		processor = OsvvmProFileProcessor()
-		processor.RegisterPythonFunctionAsTclProcedure(BeginBuild)
-		processor.RegisterPythonFunctionAsTclProcedure(EndBuild)
+		processor.RegisterContextFunctionAsTclProcedure(BeginBuild)
+		processor.RegisterContextFunctionAsTclProcedure(EndBuild)
 
 		file1 = Path("tests/examples/simple/lib1_file1.vhdl")
 		file2 = Path("tests/examples/simple/lib1_file2.vhdl")
@@ -280,8 +276,8 @@ class BasicProcedures(Testcase):
 	def test_Library1_Analyze1(self) -> None:
 		print()
 		processor = OsvvmProFileProcessor()
-		processor.RegisterPythonFunctionAsTclProcedure(BeginBuild)
-		processor.RegisterPythonFunctionAsTclProcedure(EndBuild)
+		processor.RegisterContextFunctionAsTclProcedure(BeginBuild)
+		processor.RegisterContextFunctionAsTclProcedure(EndBuild)
 
 		file1 = Path("tests/examples/simple/lib1_file1.vhdl")
 
@@ -319,8 +315,8 @@ class BasicProcedures(Testcase):
 	def test_Library2_Analyze3(self) -> None:
 		print()
 		processor = OsvvmProFileProcessor()
-		processor.RegisterPythonFunctionAsTclProcedure(BeginBuild)
-		processor.RegisterPythonFunctionAsTclProcedure(EndBuild)
+		processor.RegisterContextFunctionAsTclProcedure(BeginBuild)
+		processor.RegisterContextFunctionAsTclProcedure(EndBuild)
 
 		file1_1 = Path("tests/examples/simple/lib1_file1.vhdl")
 		file2_1 = Path("tests/examples/simple/lib2_file1.vhdl")
@@ -373,8 +369,8 @@ class BasicProcedures(Testcase):
 	def test_Simulate(self) -> None:
 		print()
 		processor = OsvvmProFileProcessor()
-		processor.RegisterPythonFunctionAsTclProcedure(BeginBuild)
-		processor.RegisterPythonFunctionAsTclProcedure(EndBuild)
+		processor.RegisterContextFunctionAsTclProcedure(BeginBuild)
+		processor.RegisterContextFunctionAsTclProcedure(EndBuild)
 
 		code = dedent("""\
 			BeginBuild {build}
@@ -406,8 +402,8 @@ class BasicProcedures(Testcase):
 	def test_Simulate_Generic(self) -> None:
 		print()
 		processor = OsvvmProFileProcessor()
-		processor.RegisterPythonFunctionAsTclProcedure(BeginBuild)
-		processor.RegisterPythonFunctionAsTclProcedure(EndBuild)
+		processor.RegisterContextFunctionAsTclProcedure(BeginBuild)
+		processor.RegisterContextFunctionAsTclProcedure(EndBuild)
 
 		code = dedent("""\
 			BeginBuild {build}
@@ -443,8 +439,8 @@ class BasicProcedures(Testcase):
 	def test_Testsuite(self) -> None:
 		print()
 		processor = OsvvmProFileProcessor()
-		processor.RegisterPythonFunctionAsTclProcedure(BeginBuild)
-		processor.RegisterPythonFunctionAsTclProcedure(EndBuild)
+		processor.RegisterContextFunctionAsTclProcedure(BeginBuild)
+		processor.RegisterContextFunctionAsTclProcedure(EndBuild)
 
 		code = dedent("""\
 			BeginBuild {build}
@@ -473,8 +469,8 @@ class BasicProcedures(Testcase):
 	def test_TestName(self) -> None:
 		print()
 		processor = OsvvmProFileProcessor()
-		processor.RegisterPythonFunctionAsTclProcedure(BeginBuild)
-		processor.RegisterPythonFunctionAsTclProcedure(EndBuild)
+		processor.RegisterContextFunctionAsTclProcedure(BeginBuild)
+		processor.RegisterContextFunctionAsTclProcedure(EndBuild)
 
 		code = dedent("""\
 			BeginBuild {build}
@@ -527,8 +523,8 @@ class BasicProcedures(Testcase):
 	def test_RunTest(self) -> None:
 		print()
 		processor = OsvvmProFileProcessor()
-		processor.RegisterPythonFunctionAsTclProcedure(BeginBuild)
-		processor.RegisterPythonFunctionAsTclProcedure(EndBuild)
+		processor.RegisterContextFunctionAsTclProcedure(BeginBuild)
+		processor.RegisterContextFunctionAsTclProcedure(EndBuild)
 
 		file1 = Path("tests/examples/simple/lib1_file1.vhdl")
 
@@ -570,9 +566,6 @@ class BasicProcedures(Testcase):
 
 
 class ProFiles(Testcase):
-	def setUp(self) -> None:
-		osvvmContext.Clear()
-
 	def test_AbsolutePath(self) -> None:
 		processor = OsvvmProFileProcessor()
 
@@ -600,6 +593,63 @@ class ProFiles(Testcase):
 		)
 		vhdlFile = firstElement(build.VHDLLibraries["lib2"].Files)
 		self.assertEqual(Path("tests/examples/simple/lib2_file1.vhdl"), vhdlFile.Path)
+
+	def test_WorkingDirectory(self) -> None:
+		processor = OsvvmProFileProcessor(Context(Path("tests/examples")))
+
+		build = processor.LoadBuildFile(Path("simple/project.pro"))
+
+		self.assertEqual(Path("tests/examples").resolve(), processor.Context.WorkingDirectory)
+		self.assertListEqual([Path("simple/project.pro"), Path("simple/ipcore/ipcore.pro")], list(build.IncludedFiles))
+		self.assertEqual(Path("simple/lib1_file1.vhdl"), firstElement(build.VHDLLibraries["lib1"].Files).Path)
+
+	def test_WorkingDirectory_NoPath(self) -> None:
+		with self.assertRaises(TypeError) as context:
+			_ = Context("tests/examples")
+
+		self.assertEqual("Parameter 'workingDirectory' is not of type 'Path'.", str(context.exception))
+		self.assertListEqual(["Got type 'str'."], context.exception.__notes__)
+
+	def test_WorkingDirectory_NoDirectory(self) -> None:
+		with self.assertRaises(OSVVMException) as context:
+			_ = Context(Path("tests/missing"))
+
+		self.assertEqual(f"Working directory '{Path('tests/missing')}' doesn't exist.", str(context.exception))
+
+	def test_TwoProcessors(self) -> None:
+		first =  OsvvmProFileProcessor()
+		second = OsvvmProFileProcessor()
+
+		first.LoadBuildFile(Path("tests/examples/simple/project.pro"))
+		second.LoadBuildFile(Path("tests/examples/simple/test.pro"))
+
+		self.assertIsNot(first.Context, second.Context)
+		self.assertListEqual(["project"], list(first.Context.Builds))
+		self.assertListEqual(["test"], list(second.Context.Builds))
+
+	def test_BuildAfterError(self) -> None:
+		processor = OsvvmProFileProcessor()
+
+		with TemporaryDirectory() as directory:
+			proFile = Path(directory).resolve() / "broken.pro"
+			proFile.write_text("library lib\nanalyze missing.vhdl", encoding="utf-8")
+
+			with self.subTest("LoadBuildFile"):
+				with self.assertRaises(OSVVMException):
+					processor.LoadBuildFile(proFile)
+
+				self.assertIsNone(processor.Context.Build)
+				self.assertDictEqual({}, processor.Context.Builds)
+				self.assertDictEqual({}, processor.Context.VHDLLibraries)
+
+			with self.subTest("build"):
+				with self.assertRaises(OSVVMException):
+					processor.EvaluateTclCode(f"build {proFile.as_posix()}")
+
+				self.assertDictEqual({}, processor.Context.Builds)
+
+		build = processor.LoadBuildFile(Path("tests/examples/simple/project.pro"))
+		self.assertListEqual(["ip", "lib1", "lib2"], sorted(build.VHDLLibraries))
 
 	def test_IncludedFiles(self) -> None:
 		processor = OsvvmProFileProcessor()
@@ -642,11 +692,6 @@ class ProFiles(Testcase):
 
 
 class SetterGatter(Testcase):
-	def setUp(self) -> None:
-		from pyEDAA.OSVVM.Project import osvvmContext
-
-		osvvmContext.Clear()
-
 	def test_SetVHDLVersion(self) -> None:
 		print()
 		processor = OsvvmProFileProcessor()
@@ -713,11 +758,6 @@ class SetterGatter(Testcase):
 
 
 class Helper(Testcase):
-	def setUp(self) -> None:
-		from pyEDAA.OSVVM.Project import osvvmContext
-
-		osvvmContext.Clear()
-
 	def test_FileExists(self) -> None:
 		print()
 		processor = OsvvmProFileProcessor()
@@ -763,15 +803,10 @@ class Helper(Testcase):
 
 
 class NoOperation(Testcase):
-	def setUp(self) -> None:
-		from pyEDAA.OSVVM.Project import osvvmContext
-
-		osvvmContext.Clear()
-
 	def test_Exception(self) -> None:
 		print()
 		processor = OsvvmProFileProcessor()
-		processor.RegisterPythonFunctionAsTclProcedure(throw)
+		processor.RegisterContextFunctionAsTclProcedure(throw)
 
 		code = dedent("""\
 			throw

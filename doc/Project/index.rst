@@ -669,15 +669,44 @@ ChangeWorkingDirectory
 OSVVM Processing Context
 ************************
 
+Each :class:`~pyEDAA.OSVVM.Project.TCL.OsvvmProFileProcessor` has its own context. If none is given, it creates one. An
+error while reading a build discards this build only, so the same processor can read another one afterwards.
+
 The context has two directories:
 
-* :attr:`~pyEDAA.OSVVM.Project.Context.WorkingDirectory` is the directory where the processing started. The paths of
-  ``*.pro`` files and VHDL source files are relative to it.
+* :attr:`~pyEDAA.OSVVM.Project.Context.WorkingDirectory` is the directory where the processing starts. The paths of
+  ``*.pro`` files and VHDL source files are relative to it. By default, it's the current directory of the process.
 * :attr:`~pyEDAA.OSVVM.Project.Context.CurrentDirectory` is the directory of the ``*.pro`` file being processed. Paths
   in a ``*.pro`` file are relative to it.
 
 A ``*.pro`` file can be loaded by a relative or by an absolute path. :attr:`Build.IncludedFiles
 <pyEDAA.OSVVM.Project.Build.IncludedFiles>` lists the ``*.pro`` files read for a build, in the order they were read.
+
+.. code-block:: Python
+
+   from pathlib                  import Path
+
+   from pyEDAA.OSVVM.Project     import Context
+   from pyEDAA.OSVVM.Project.TCL import OsvvmProFileProcessor
+
+   context =   Context(Path("/projects/PoC"))
+   processor = OsvvmProFileProcessor(context)
+   build =     processor.LoadBuildFile(Path("PoC.pro"))
+
+A Python function using the context can be registered as a further TCL procedure. The context is its first parameter, but
+isn't a parameter of the TCL procedure. An exception has to be raised by :meth:`Context.RaiseException
+<pyEDAA.OSVVM.Project.Context.RaiseException>`, because TCL doesn't forward Python's exceptions.
+
+.. code-block:: Python
+
+   def UseLibrary(context: Context, libraryName: str) -> None:
+     try:
+       context.SetLibrary(libraryName)
+     except Exception as ex:
+       context.RaiseException(ex)
+
+   processor.RegisterContextFunctionAsTclProcedure(UseLibrary)
+   processor.EvaluateTclCode("UseLibrary lib")
 
 .. grid:: 2
 
