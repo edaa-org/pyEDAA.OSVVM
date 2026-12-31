@@ -1553,7 +1553,7 @@ class Context(Base):
 		:returns:    The path relative to the working directory. |br|
 		             On Windows, the unchanged path, if it's on another drive.
 		"""
-		if path.anchor != self._workingDirectory.anchor:
+		if Path(path.anchor) != Path(self._workingDirectory.anchor):
 			return path
 
 		return path.relative_to(self._workingDirectory, walk_up=True)
