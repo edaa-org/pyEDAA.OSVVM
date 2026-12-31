@@ -31,21 +31,16 @@ Version 0.6.0 - 0.9.0 (2026)
    * ⚠️ pyTooling 10.11, pyVHDLModel 0.48 and pyEDAA.Reports 1.1 are required. pyTooling 8 and 9 are no longer
      supported. Update these packages together with pyEDAA.OSVVM, and read the breaking changes of
      :gh:`pyEDAA.Reports 1.0 <edaa-org/pyEDAA.Reports/releases/v1.0.0>`, too.
-
    * ⚠️ The Sphinx extension :mod:`pyEDAA.OSVVM.Sphinx` needs the new extra ``sphinx``. It uses pyTooling.Sphinx instead
      of sphinx_reports, and pyTooling.Sphinx isn't installed by default. Install ``pyEDAA.OSVVM[sphinx]`` to use the
      extension.
-
    * ⚠️ :mod:`pyEDAA.OSVVM.Build`: the constructors of ``Testcase``, ``Testsuite`` and ``TestsuiteSummary`` have the new
      parameters ``title``, ``summary`` and ``description`` after ``name``, and ``parent`` is a keyword-only parameter.
      Pass all parameters after ``name`` as keyword arguments, e.g. ``startTime=...`` and ``parent=...``.
-
    * ⚠️ :mod:`pyEDAA.OSVVM.CLI`: the class ``ProgramBase`` is removed. Derive from ``Application`` or from pyTooling's
      ``TerminalApplication`` instead.
-
    * ⚠️ :mod:`pyEDAA.OSVVM.CLI`: ``Application.programTitle`` is renamed to ``Application.HEADLINE``. Rename the
      attribute at every use; there is no alias.
-
    * ⚠️ :mod:`pyEDAA.OSVVM.CLI`: ``Application.ISSUE_TRACKER_URL`` is removed. Read
      ``pyEDAA.OSVVM.__issue_tracker_url__`` instead.
 
