@@ -38,6 +38,7 @@ from typing                import Optional as Nullable, List, Dict, Mapping, Ite
 from pyTooling.Decorators  import readonly, export
 from pyTooling.MetaClasses import ExtendedType
 from pyTooling.Common      import getFullyQualifiedName
+from pyTooling.Warning     import Warning
 from pyVHDLModel           import VHDLVersion
 
 from pyEDAA.OSVVM          import OSVVMException
@@ -581,6 +582,39 @@ class ConstraintFile(Option):
 		props = f" {{{', '.join(properties)}}}" if len(properties) > 0 else ""
 
 		return f"{self._path}{props}"
+
+
+@export
+class MissingConstraintFileWarning(Warning):
+	"""
+	Warning emitted when a ``*.pro`` file names a constraint file that doesn't exist.
+
+	.. attention::
+
+	   It's a non-critical warning: without a :class:`~pyTooling.Warning.WarningCollector` up the call-hierarchy, it's
+	   dropped silently.
+	"""
+	_path: Path  #: Path to the missing constraint file.
+
+	def __init__(self, message: str, /, *, path: Path) -> None:
+		"""
+		Initializes the warning with the path to the missing constraint file.
+
+		:param message: The warning's message.
+		:param path:    Path to the missing constraint file.
+		"""
+		super().__init__(message)
+
+		self._path = path
+
+	@readonly
+	def Path(self) -> Path:
+		"""
+		Read-only property to access the path to the missing constraint file (:attr:`_path`).
+
+		:returns: Path to the missing constraint file.
+		"""
+		return self._path
 
 
 @export
@@ -1472,10 +1506,9 @@ class Context(Base):
 		   * containing a ``*.pro`` file with the same name as the directory its contained in (old style).
 
 		:param proFileOrBuildDirectory: The path to the ``*.pro`` file or directory containing a ``*.pro`` file. |br|
-		                                Only relative paths are supported.
-		:returns:                       The resolved path to the found ``*.pro`` file.
+		                                A relative path is relative to the current directory.
+		:returns:                       The path to the found ``*.pro`` file, relative to the working directory.
 		:raises TypeError:              When parameter 'proFileOrBuildDirectory' is not of type :class:`~pathlib.Path`.
-		:raises OSVVMException:         When parameter 'proFileOrBuildDirectory' contains an absolut path.
 		:raises OSVVMException:         When the resolved path doesn't reference to a ``*.pro`` file.
 		:raises OSVVMException:         When the resolved path isn't an OSVVM build directory.
 		:raises OSVVMException:         When the resolved path neither references a ``*.pro`` file nor an OSVVM build
@@ -1486,19 +1519,13 @@ class Context(Base):
 			ex.add_note(f"Got type '{getFullyQualifiedName(proFileOrBuildDirectory)}'.")
 			self.RaiseException(ex)
 
-		if proFileOrBuildDirectory.is_absolute():
-			ex = OSVVMException(f"Absolute path '{proFileOrBuildDirectory}' not supported.")
-			self.RaiseException(ex)
-
 		path = (self._currentDirectory / proFileOrBuildDirectory).resolve()
 		if path.is_file():
 			if path.suffix == ".pro":
-				self._currentDirectory = path.parent.relative_to(self._workingDirectory, walk_up=True)
-				proFile = self._currentDirectory / path.name
+				proFile = path
 			else:
 				self.RaiseException(OSVVMException(f"Path '{proFileOrBuildDirectory}' is not a *.pro file."))
 		elif path.is_dir():
-			self._currentDirectory = path
 			proFile = path / "build.pro"
 			if not proFile.exists():
 				proFile = path / f"{path.name}.pro"
@@ -1509,8 +1536,27 @@ class Context(Base):
 		else:  # pragma: no cover
 			self.RaiseException(OSVVMException(f"Path '{proFileOrBuildDirectory}' is not a *.pro file or build directory."))
 
+		self._currentDirectory = proFile.parent
+
+		proFile = self.GetRelativePath(proFile)
 		self._includedFiles.append(proFile)
+		if self._build is not None:
+			self._build._includedFiles.append(proFile)
+
 		return proFile
+
+	def GetRelativePath(self, path: Path) -> Path:
+		"""
+		Return a path relative to the working directory.
+
+		:param path: Absolute path.
+		:returns:    The path relative to the working directory. |br|
+		             On Windows, the unchanged path, if it's on another drive.
+		"""
+		if path.anchor != self._workingDirectory.anchor:
+			return path
+
+		return path.relative_to(self._workingDirectory, walk_up=True)
 
 	def EvaluateFile(self, proFile: Path) -> None:
 		"""
