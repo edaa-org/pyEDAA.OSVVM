@@ -6,8 +6,16 @@ News
 See :gh:`pyEDAA.OSVVM Release Pages <edaa-org/pyEDAA.OSVVM/releases>` for detail release notes on every release.
 
 
-Version 0.10.0 (2027)
-*********************
+.. _NEWS/2027:
+
+2027
+****
+
+
+.. _NEWS/v0.10.0:
+
+Version 0.10.0
+==============
 
 .. topic:: :gh:`v0.10.0 - unreleased <edaa-org/pyEDAA.OSVVM/releases/v0.10.0>`
 
@@ -16,8 +24,16 @@ Version 0.10.0 (2027)
    * This page is new: it lists the news of each release. It replaces the section *News* on the landing page.
 
 
-Version 0.6.0 - 0.9.0 (2026)
-****************************
+.. _NEWS/2026:
+
+2026
+****
+
+
+.. _NEWS/v0.9.0:
+
+Version 0.9.0
+=============
 
 .. topic:: :gh:`v0.9.0 - 31.12.2026 <edaa-org/pyEDAA.OSVVM/releases/v0.9.0>`
 
@@ -64,6 +80,12 @@ Version 0.6.0 - 0.9.0 (2026)
      requirements files and list the licenses. The report pages show each testsuite, source file and module.
    * The extra ``doc`` needs Python 3.13 or later, because it requires Sphinx 9.2.
 
+
+.. _NEWS/v0.8.1:
+
+Version 0.8.1
+=============
+
 .. topic:: :gh:`v0.8.1 - 05.07.2026 <edaa-org/pyEDAA.OSVVM/releases/v0.8.1>`
 
    .. rubric:: Changes
@@ -79,6 +101,12 @@ Version 0.6.0 - 0.9.0 (2026)
 
    * The PDF is built with LuaLaTeX and Unicode fonts.
 
+
+.. _NEWS/v0.8.0:
+
+Version 0.8.0
+=============
+
 .. topic:: :gh:`v0.8.0 - 05.07.2026 <edaa-org/pyEDAA.OSVVM/releases/v0.8.0>`
 
    .. rubric:: Changes
@@ -90,6 +118,12 @@ Version 0.6.0 - 0.9.0 (2026)
 
    * Fixes for the latest version of OSVVM-Scripts: the TCL variable ``OsvvmDevDeriveArchitectures`` is known, and the
      TCL procedure ``CreateOsvvmScriptSettingsPkg`` is ignored instead of raising an exception.
+
+
+.. _NEWS/v0.7.0:
+
+Version 0.7.0
+=============
 
 .. topic:: :gh:`v0.7.0 - 23.03.2026 <edaa-org/pyEDAA.OSVVM/releases/v0.7.0>`
 
@@ -121,9 +155,21 @@ Version 0.6.0 - 0.9.0 (2026)
 
    * The documentation is also generated as PDF.
 
+
+.. _NEWS/v0.6.1:
+
+Version 0.6.1
+=============
+
 .. topic:: :gh:`v0.6.1 - 20.01.2026 <edaa-org/pyEDAA.OSVVM/releases/v0.6.1>`
 
    Maintenance release: bumped dependencies.
+
+
+.. _NEWS/v0.6.0:
+
+Version 0.6.0
+=============
 
 .. topic:: :gh:`v0.6.0 - 11.01.2026 <edaa-org/pyEDAA.OSVVM/releases/v0.6.0>`
 
@@ -162,8 +208,16 @@ Version 0.6.0 - 0.9.0 (2026)
    * Many new doc-strings: the documentation coverage increased from 30 % to about 75 %.
 
 
-Version 0.1.0 - 0.5.0 (2025)
-****************************
+.. _NEWS/2025:
+
+2025
+****
+
+
+.. _NEWS/v0.5.0:
+
+Version 0.5.0
+=============
 
 .. topic:: :gh:`v0.5.0 - 05.06.2025 <edaa-org/pyEDAA.OSVVM/releases/v0.5.0>`
 
@@ -187,6 +241,12 @@ Version 0.1.0 - 0.5.0 (2025)
 
    * New pages for AlertLogs and for the directive ``osvvm:build-summary``; new usage examples.
 
+
+.. _NEWS/v0.4.0:
+
+Version 0.4.0
+=============
+
 .. topic:: :gh:`v0.4.0 - 18.03.2025 <edaa-org/pyEDAA.OSVVM/releases/v0.4.0>`
 
    .. rubric:: New Features
@@ -202,6 +262,12 @@ Version 0.1.0 - 0.5.0 (2025)
    .. rubric:: Breaking Changes
 
    * ⚠️ ``OsvvmProFileProcessor.LoadProFile()`` is removed. Use ``LoadBuildFile()`` or ``LoadIncludeFile()``.
+
+
+.. _NEWS/v0.3.0:
+
+Version 0.3.0
+=============
 
 .. topic:: :gh:`v0.3.0 - 17.03.2025 <edaa-org/pyEDAA.OSVVM/releases/v0.3.0>`
 
@@ -225,11 +291,23 @@ Version 0.1.0 - 0.5.0 (2025)
 
    * Started to describe the project model and the TCL procedures.
 
+
+.. _NEWS/v0.2.1:
+
+Version 0.2.1
+=============
+
 .. topic:: :gh:`v0.2.1 - 08.03.2025 <edaa-org/pyEDAA.OSVVM/releases/v0.2.1>`
 
    .. rubric:: Bug Fixes
 
    * Fixed the package's version number: v0.2.0 still contained ``0.1.0``.
+
+
+.. _NEWS/v0.2.0:
+
+Version 0.2.0
+=============
 
 .. topic:: :gh:`v0.2.0 - 08.03.2025 <edaa-org/pyEDAA.OSVVM/releases/v0.2.0>`
 
@@ -242,6 +320,12 @@ Version 0.1.0 - 0.5.0 (2025)
    .. rubric:: Breaking Changes
 
    * ⚠️ The class ``Library`` is renamed to ``VHDLLibrary``.
+
+
+.. _NEWS/v0.1.0:
+
+Version 0.1.0
+=============
 
 .. topic:: :gh:`v0.1.0 - 08.03.2025 <edaa-org/pyEDAA.OSVVM/releases/v0.1.0>`
 
