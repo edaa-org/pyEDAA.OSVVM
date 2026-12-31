@@ -31,6 +31,7 @@
 """
 A TCL execution environment for OSVVM's ``*.pro`` files.
 """
+from functools                       import partial
 from pathlib                         import Path
 from textwrap                        import dedent
 from tkinter                         import Tk, Tcl, TclError
@@ -42,7 +43,7 @@ from pyTooling.Versioning            import YearMonthVersion
 from pyVHDLModel                     import VHDLVersion
 
 from pyEDAA.OSVVM                    import OSVVMException
-from pyEDAA.OSVVM.Project            import Context, osvvmContext, Build, Project
+from pyEDAA.OSVVM.Project            import Context, Build, Project
 from pyEDAA.OSVVM.Project.Procedures import noop, NoNullRangeWarning, FileExists, DirectoryExists, \
                                             FindOsvvmSettingsDirectory, build, BuildName, include, library, analyze, \
                                             simulate, generic, TestSuite, TestName, RunTest, ChangeWorkingDirectory, \
@@ -112,6 +113,25 @@ class TclEnvironment(metaclass=ExtendedType, slots=True):
 
 		self._tcl.createcommand(tclProcedureName, pythonFunction)
 		self._procedures[tclProcedureName] = pythonFunction
+
+	def RegisterContextFunctionAsTclProcedure(
+		self,
+		pythonFunction:   Callable,
+		tclProcedureName: Nullable[str] = None
+	) -> None:
+		"""
+		Register a Python function, whose first parameter is the TCL execution context, as TCL procedure.
+
+		The context is bound to the function, so it isn't a parameter of the TCL procedure.
+
+		:param pythonFunction:   The Python function to be registered.
+		:param tclProcedureName: Optional, name of the TCl procedure. |br|
+		                         Default: derived the TCL procedure name from Python function name.
+		"""
+		if tclProcedureName is None:
+			tclProcedureName = pythonFunction.__name__
+
+		self.RegisterPythonFunctionAsTclProcedure(partial(pythonFunction, self._context), tclProcedureName)
 
 	def EvaluateTclCode(self, tclCode: str) -> None:
 		"""
@@ -408,8 +428,8 @@ class OsvvmProFileProcessor(TclEnvironment):
 		"""
 		Initialize an OSVVM-specific TCL execution environment.
 
-		:param context:        The TCL execution context.
-		:param osvvmVariables: OSVVM default settings.
+		:param context:        Optional, the TCL execution context. Default: a new context.
+		:param osvvmVariables: Optional, OSVVM default settings.
 
 		.. rubric:: Initialization steps:
 
@@ -420,7 +440,7 @@ class OsvvmProFileProcessor(TclEnvironment):
 		4. Register Python functions as TCL procedures.
 		"""
 		if context is None:
-			context = osvvmContext
+			context = Context()
 
 		super().__init__(context)
 
@@ -545,35 +565,35 @@ class OsvvmProFileProcessor(TclEnvironment):
 		* ``SetSimulatorResolution`` |rarr| :func:`~pyEDAA.OSVVM.Project.Procedures.noop`
 		* ``GetSimulatorResolution`` |rarr| :func:`~pyEDAA.OSVVM.Project.Procedures.noop`
 		"""
-		self.RegisterPythonFunctionAsTclProcedure(build)
-		self.RegisterPythonFunctionAsTclProcedure(include)
-		self.RegisterPythonFunctionAsTclProcedure(library)
-		self.RegisterPythonFunctionAsTclProcedure(analyze)
-		self.RegisterPythonFunctionAsTclProcedure(simulate)
-		self.RegisterPythonFunctionAsTclProcedure(generic)
+		self.RegisterContextFunctionAsTclProcedure(build)
+		self.RegisterContextFunctionAsTclProcedure(include)
+		self.RegisterContextFunctionAsTclProcedure(library)
+		self.RegisterContextFunctionAsTclProcedure(analyze)
+		self.RegisterContextFunctionAsTclProcedure(simulate)
+		self.RegisterContextFunctionAsTclProcedure(generic)
 
-		self.RegisterPythonFunctionAsTclProcedure(BuildName)
-		self.RegisterPythonFunctionAsTclProcedure(NoNullRangeWarning)
+		self.RegisterContextFunctionAsTclProcedure(BuildName)
+		self.RegisterContextFunctionAsTclProcedure(NoNullRangeWarning)
 
-		self.RegisterPythonFunctionAsTclProcedure(TestSuite)
-		self.RegisterPythonFunctionAsTclProcedure(TestName)
-		self.RegisterPythonFunctionAsTclProcedure(RunTest)
+		self.RegisterContextFunctionAsTclProcedure(TestSuite)
+		self.RegisterContextFunctionAsTclProcedure(TestName)
+		self.RegisterContextFunctionAsTclProcedure(RunTest)
 
-		self.RegisterPythonFunctionAsTclProcedure(SetVHDLVersion)
-		self.RegisterPythonFunctionAsTclProcedure(GetVHDLVersion)
-		self.RegisterPythonFunctionAsTclProcedure(SetCoverageAnalyzeEnable)
-		self.RegisterPythonFunctionAsTclProcedure(SetCoverageSimulateEnable)
+		self.RegisterContextFunctionAsTclProcedure(SetVHDLVersion)
+		self.RegisterContextFunctionAsTclProcedure(GetVHDLVersion)
+		self.RegisterContextFunctionAsTclProcedure(SetCoverageAnalyzeEnable)
+		self.RegisterContextFunctionAsTclProcedure(SetCoverageSimulateEnable)
 
-		self.RegisterPythonFunctionAsTclProcedure(FileExists)
-		self.RegisterPythonFunctionAsTclProcedure(DirectoryExists)
-		self.RegisterPythonFunctionAsTclProcedure(ChangeWorkingDirectory)
+		self.RegisterContextFunctionAsTclProcedure(FileExists)
+		self.RegisterContextFunctionAsTclProcedure(DirectoryExists)
+		self.RegisterContextFunctionAsTclProcedure(ChangeWorkingDirectory)
 
-		self.RegisterPythonFunctionAsTclProcedure(FindOsvvmSettingsDirectory)
+		self.RegisterContextFunctionAsTclProcedure(FindOsvvmSettingsDirectory)
 		self.RegisterPythonFunctionAsTclProcedure(CreateOsvvmScriptSettingsPkg)
 
-		self.RegisterPythonFunctionAsTclProcedure(ConstraintFile)
-		self.RegisterPythonFunctionAsTclProcedure(ScopeToRef)
-		self.RegisterPythonFunctionAsTclProcedure(ScopeToCell)
+		self.RegisterContextFunctionAsTclProcedure(ConstraintFile)
+		self.RegisterContextFunctionAsTclProcedure(ScopeToRef)
+		self.RegisterContextFunctionAsTclProcedure(ScopeToCell)
 
 		self.RegisterPythonFunctionAsTclProcedure(noop, "OpenBuildHtml")
 		self.RegisterPythonFunctionAsTclProcedure(noop, "SetTranscriptType")
@@ -615,8 +635,12 @@ class OsvvmProFileProcessor(TclEnvironment):
 			buildName = buildFile.stem
 
 		self._context.BeginBuild(buildName)
-		includeFile = self._context.IncludeFile(buildFile)
-		self.EvaluateProFile(includeFile)
+		try:
+			includeFile = self._context.IncludeFile(buildFile)
+			self.EvaluateProFile(includeFile)
+		except Exception:
+			self._context.DiscardBuild()
+			raise
 
 		# TODO: should a context be used with _context to restore _currentDirectory?
 		return self._context.EndBuild()

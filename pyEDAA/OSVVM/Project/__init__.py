@@ -44,7 +44,7 @@ from pyVHDLModel           import VHDLVersion
 from pyEDAA.OSVVM          import OSVVMException
 
 
-__all__ = ["osvvmContext", "_ParentType"]
+__all__ = ["_ParentType"]
 
 
 _ParentType = TypeVar("_ParentType", bound="Base")
@@ -1236,16 +1236,30 @@ class Context(Base):
 	_build:            Nullable[Build]          #: The currently active OSVVM build.
 	_builds:           Dict[str, Build]         #: A dictionary of known OSVVM builds.
 
-	def __init__(self) -> None:
+	def __init__(self, workingDirectory: Nullable[Path] = None) -> None:
 		"""
 		Initializes a TCL execution context for OSVVM ``*.pro`` file processing.
+
+		:param workingDirectory: Optional, directory where the processing starts. Default: the process' current directory.
+		:raises TypeError:       If parameter 'workingDirectory' is not of type :class:`~pathlib.Path`.
+		:raises OSVVMException:  If parameter 'workingDirectory' is not an existing directory.
 		"""
 		super().__init__()
+
+		if workingDirectory is None:
+			workingDirectory = Path.cwd()
+		elif not isinstance(workingDirectory, Path):
+			ex = TypeError("Parameter 'workingDirectory' is not of type 'Path'.")
+			ex.add_note(f"Got type '{getFullyQualifiedName(workingDirectory)}'.")
+			raise ex
+		elif not workingDirectory.is_dir():
+			cause = NotADirectoryError(workingDirectory)
+			raise OSVVMException(f"Working directory '{workingDirectory}' doesn't exist.") from cause
 
 		self._processor =        None
 		self._lastException =    None
 
-		self._workingDirectory = Path.cwd()
+		self._workingDirectory = workingDirectory.resolve()
 		self._currentDirectory = self._workingDirectory
 		self._includedFiles =    []
 
@@ -1264,12 +1278,10 @@ class Context(Base):
 
 	def Clear(self) -> None:
 		"""
-		Clear the TCL execution context.
+		Clear the TCL execution context. The working directory and the TCL processor are kept.
 		"""
-		self._processor =        None
 		self._lastException =    None
 
-		self._workingDirectory = Path.cwd()
 		self._currentDirectory = self._workingDirectory
 		self._includedFiles =    []
 
@@ -1494,6 +1506,13 @@ class Context(Base):
 
 		return build
 
+	def DiscardBuild(self) -> None:
+		"""
+		Discard the currently active build after an error, so another build can begin.
+		"""
+		self._builds.pop(self._build._name)
+		self.EndBuild()
+
 	def IncludeFile(self, proFileOrBuildDirectory: Path) -> Path:
 		"""
 		Include a specific ``*.pro`` file or the ``*.pro`` file from an OSVVM build directory.
@@ -1669,11 +1688,3 @@ class Context(Base):
 		self._options[optionID] = option
 
 		return optionID
-
-
-osvvmContext: Context = Context()
-"""
-Global OSVVM processing context.
-
-:type: Context
-"""
