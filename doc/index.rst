@@ -159,52 +159,6 @@ OSVVM provides multiple reports in YAML files.
   * Merge reports.
 
 
-.. _NEWS:
-
-News
-****
-
-.. only:: html
-
-   Jan 2026 - XDC Constraint file support
-   ======================================
-
-.. only:: latex
-
-   .. rubric:: XDC Constraint file support
-
-* Support EDA² specific annotations to HDL source files like XDC constraint files and ``ScopeToRef``/``ScopeToCell``
-  bindings.
-
-.. only:: html
-
-   June 2025 - Reading AlertLog and Testsuites
-   ===========================================
-
-.. only:: latex
-
-   .. rubric:: Reading AlertLog and Testsuites
-
-* Reading OSVVM Testsuites in YAML format and XML format (Ant+JUnit format).
-* Reading OSVVM AlertLog hierarchies in YAML format.
-
-
-.. only:: html
-
-   March 2025 - Reading ``*.pro`` Files
-   ====================================
-
-.. only:: latex
-
-   .. rubric:: Reading ``*.pro`` Files
-
-* Previously, reading OSVVM's ``*.pro`` files was achieved via :external+prj:doc:`pyEDAA.ProjectModel <index>`,
-  but OSVVM's file format became more complicated, so a new approach was needed. Moreover, OSVVM created more data
-  formats, thus this package was outsourced from ``pyEDAA.ProjectModel``.
-* Thus, OSVVM became a new citizen of `EDA² <https://GitHub.com/edaa-org>`__ and got integrated into the ``pyEDAA``
-  namespace at PyPI.
-
-
 .. _CONTRIBUTORS:
 
 Contributors
@@ -233,6 +187,7 @@ The accompanying documentation is licensed under :ref:`Creative Commons - Attrib
    :caption: Introduction
    :hidden:
 
+   News
    Installation
    Dependency
 
